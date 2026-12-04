@@ -349,12 +349,14 @@ func (my *Pico2_DAQ_MCU) GetSampleSet(i int, packed bool) (vals []int, err error
 			ub := abytes[i*3]
 			hi := abytes[i*3+1]
 			lo := abytes[i*3+2]
-			v24 := (uint(ub) << 16) | (uint(hi) << 8) | uint(lo)
-			if (ub & 0x80) > 0 {
-				// Sign-extend the 24-bit value
+			var v24 uint32
+			v24 = (uint32(ub) << 16) | (uint32(hi) << 8) | uint32(lo)
+			if (v24 & 0x00800000) > 0 {
+				// Sign-extend the 24-bit value to 32-bits
 				v24 |= 0xff000000
 			}
-			vals[i] = int(v24)
+			// Reinterpret as a signed value.
+			vals[i] = int(int32(v24))
 		}
 	} else {
 		// The items are integers in decimal format.
