@@ -2,7 +2,7 @@
 // Service functions for the communications MCU, which is a node on the RS485 bus.
 //
 // Peter J.
-// 2026-09-22: Adapted from pic18f16q41_comms_1.go and the original Pythin functions.
+// 2026-09-22: Adapted from pic18f16q41_comms_1.go and the original Python functions.
 //
 
 package pic18f26q71_comms_4
