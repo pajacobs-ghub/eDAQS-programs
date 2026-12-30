@@ -4,6 +4,7 @@
 //
 // Peter J.
 // 2026-12-29: Adapted from pic18f26q71_comms_4.go package.
+// 2026-12-30: Implement convenience functions.
 //
 
 package pic18f46q71_comms_5
@@ -120,7 +121,7 @@ func (node *COMMS_5_MCU) AnalogRead(pin int) (count int, err error) {
 	return
 }
 
-func (node *COMMS_5_MCU) EnablePortPower(port_number int) (err error) {
+func (node *COMMS_5_MCU) EnablePort(port_number int) (err error) {
 	if port_number >= 1 && port_number <= 5 {
 		wholeCmd := fmt.Sprintf("p %d 1", port_number)
 		_, err = node.Command_COMMS_MCU([]byte(wholeCmd))
@@ -130,12 +131,53 @@ func (node *COMMS_5_MCU) EnablePortPower(port_number int) (err error) {
 	return
 }
 
-func (node *COMMS_5_MCU) DisablePortPower(port_number int) (err error) {
+func (node *COMMS_5_MCU) EnablePorts(port_list []int) (err error) {
+	for _, port := range(port_list) {
+		err = node.EnablePort(port)
+		if err != nil {
+			fmt.Printf("trying to enable port %d, error is %s", port, err)
+		}
+	}
+	return
+}
+
+func (node *COMMS_5_MCU) DisablePort(port_number int) (err error) {
 	if port_number >= 1 && port_number <= 5 {
 		wholeCmd := fmt.Sprintf("p %d 0", port_number)
 		_, err = node.Command_COMMS_MCU([]byte(wholeCmd))
 	} else {
 		err = fmt.Errorf("invalid port number: %d", port_number);
+	}
+	return
+}
+
+func (node *COMMS_5_MCU) DisablePorts(port_list []int) (err error) {
+	for _, port := range(port_list) {
+		err = node.DisablePort(port)
+		if err != nil {
+			fmt.Printf("trying to disable port %d, error is %s", port, err)
+		}
+	}
+	return
+}
+
+func (node *COMMS_5_MCU) DisableAllPorts() (err error) {
+	for _, port := range([]int{1,2,3,4,5}) {
+		err = node.DisablePort(port)
+		if err != nil {
+			fmt.Printf("trying to disable port %d, error is %s", port, err)
+		}
+	}
+	return
+}
+
+// Return integers for FAULTn flags.  1=ok, 0=fault
+func (node *COMMS_5_MCU) GetFaultFlags() (ff [5]int, err error) {
+	var resp []byte
+	resp, err = node.Command_COMMS_MCU([]byte("q"))
+	if err == nil {
+		_, err = fmt.Sscanf(string(resp), "%d %d %d %d %d",
+			                &ff[0], &ff[1], &ff[2], &ff[3], &ff[4])
 	}
 	return
 }
@@ -154,6 +196,15 @@ func (node *COMMS_5_MCU) GetVOUT_millivolts(port_number int) (mV int, err error)
 	return
 }
 
+func (node *COMMS_5_MCU) GetVBATT_millivolts() (vbatt_mV int, v5v_mV int, err error) {
+	var resp []byte
+	resp, err = node.Command_COMMS_MCU([]byte("h"))
+	if err == nil {
+		_, err = fmt.Sscanf(string(resp), "%d %d", &vbatt_mV, &v5v_mV)
+	}
+	return
+}
+
 func (node *COMMS_5_MCU) GetCurrent_milliamps() (mA int, err error) {
 	var resp []byte
 	resp, err = node.Command_COMMS_MCU([]byte("j"))
@@ -162,4 +213,3 @@ func (node *COMMS_5_MCU) GetCurrent_milliamps() (mA int, err error) {
 	}
 	return
 }
-

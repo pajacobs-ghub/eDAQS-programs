@@ -10,7 +10,7 @@ import (
 	"fmt"
 	"go.bug.st/serial"
 	"log"
-	comms "example.com/edaqs/pic18f46q71_comms_5"
+	comms5 "example.com/edaqs/pic18f46q71_comms_5"
 	"time"
 )
 
@@ -56,11 +56,11 @@ func main() {
 	}
 	// Keep a single byte for the node identity.
 	id := []byte(*nodeId)[0]
-	comms_mcu := comms.NewCOMMS_5_MCU(&port, id)
+	pwr_mcu := comms5.NewCOMMS_5_MCU(&port, id)
 	//
 	switch *itest {
 	case 1:
-		ex_1_simple_interaction(comms_mcu)
+		ex_1_simple_interaction(pwr_mcu)
 	default:
 		fmt.Println("No test selected.")
 	}

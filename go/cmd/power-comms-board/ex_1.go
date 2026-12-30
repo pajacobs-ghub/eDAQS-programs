@@ -9,20 +9,20 @@ package main
 import (
 	"fmt"
 	"log"
-	comms "example.com/edaqs/pic18f46q71_comms_5"
+	comms5 "example.com/edaqs/pic18f46q71_comms_5"
 	"time"
 )
 
-func ex_1_simple_interaction(comms_mcu *comms.COMMS_5_MCU) {
+func ex_1_simple_interaction(pwr_mcu *comms5.COMMS_5_MCU) {
 	fmt.Println("Begin Test 1 Simple Interaction...")
-	responseBytes, err := comms_mcu.GetVersion()
+	responseBytes, err := pwr_mcu.GetVersion()
 	if err != nil {
 		log.Printf("error getting version from COMMS_MCU: %v\n", err)
 	} else {
 		fmt.Printf("COMMS_MCU version string: %v\n", string(responseBytes))
 	}
 	//
-	if eventFlag, err := comms_mcu.Check_EventHasPassed(); err == nil {
+	if eventFlag, err := pwr_mcu.Check_EventHasPassed(); err == nil {
 		if eventFlag {
 			fmt.Println("Event signal is asserted low.")
 		} else {
@@ -32,15 +32,19 @@ func ex_1_simple_interaction(comms_mcu *comms.COMMS_5_MCU) {
 		log.Println("Failed to read Event flag.")
 	}
 	//
-	_ = comms_mcu.EnablePortPower(4)
+	vbatt, v5v, _ := pwr_mcu.GetVBATT_millivolts()
+	log.Printf("v_battery= %d mV, v5v_rail= %d mV\n", vbatt, v5v)
+	_ = pwr_mcu.EnablePorts([]int{3,4,5})
 	time.Sleep(1 * time.Second)
-	mV, _ := comms_mcu.GetVOUT_millivolts(4)
-	mA, _ := comms_mcu.GetCurrent_milliamps()
-	log.Printf("After enable, VOUT4=%d mV, current=%d mA\n", mV, mA)
+	failFlags, _ := pwr_mcu.GetFaultFlags()
+	mV, _ := pwr_mcu.GetVOUT_millivolts(4)
+	mA, _ := pwr_mcu.GetCurrent_milliamps()
+	log.Printf("After enable, VOUT4=%d mV, current=%d mA, flags=%v\n", mV, mA, failFlags)
 	time.Sleep(1 * time.Second)
-	_ = comms_mcu.DisablePortPower(4)
+	_ = pwr_mcu.DisableAllPorts()
 	time.Sleep(1 * time.Second)
-	mV, _ = comms_mcu.GetVOUT_millivolts(4);
-	mA, _ = comms_mcu.GetCurrent_milliamps()
-	log.Printf("After disable, VOUT4=%d mV, current=%d mA\n", mV, mA)
+	failFlags, _ = pwr_mcu.GetFaultFlags()
+	mV, _ = pwr_mcu.GetVOUT_millivolts(4);
+	mA, _ = pwr_mcu.GetCurrent_milliamps()
+	log.Printf("After disable, VOUT4=%d mV, current=%d mA, flags=%v\n", mV, mA, failFlags)
 }
