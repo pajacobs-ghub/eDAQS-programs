@@ -3,6 +3,7 @@
 //
 // Peter J.
 // 2026-10-12: Abstracted from the AVR64EA28 code, Exercise 3.
+// 2027-01-01: Added statistics function.
 
 package edaqs
 
@@ -11,6 +12,7 @@ import (
 	"encoding/json/v2"
 	"fmt"
 	"log"
+	"math"
 	"os"
 	"path/filepath"
 )
@@ -67,6 +69,31 @@ func (r Record) WriteMetaData(w *bufio.Writer) {
 	w.WriteString(fmt.Sprintf("%q : %s,\n", "fullscale_count", string(outBytes)))
 	w.WriteString(fmt.Sprintf("%q : %q\n}\n", "dummy", "entry"))
 	w.Flush()
+	return
+}
+
+// Compute the average of the sample data in each channel.
+func (r Record) Stats() (avgs []float64, stddevs []float64) {
+	nchannels := len(r.Data)
+	nsamples := len(r.Data[0])
+	if nchannels == 0 || nsamples == 0 {
+		return
+	}
+	avgs = make([]float64, nchannels)
+	stddevs = make([]float64, nchannels)
+	for ch := 0; ch < nchannels; ch++ {
+		avgs[ch] = 0.0;
+		for i := 0; i < nsamples; i++ {
+			avgs[ch] += float64(r.Data[ch][i])
+		}
+		avgs[ch] /= float64(nsamples)
+		vari := 0.0;
+		for i := 0; i < nsamples; i++ {
+			diff := float64(r.Data[ch][i]) - avgs[ch]
+			vari += diff * diff
+		}
+		stddevs[ch] = math.Sqrt(vari/float64(nsamples))
+	}
 	return
 }
 
