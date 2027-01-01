@@ -311,7 +311,7 @@ func record_transient_event(fileName string) {
 	// to suit the particular signal used to identify the event
 	// and, also, the number of samples in the recording.
 	// Remember that indexing of the channels starts at zero.
-	_ = daq_mcu.SetTriggerInternal(1, 10000, daq.SLOPE_POS)
+	_ = daq_mcu.SetTriggerInternal(1, 100000, daq.SLOPE_POS)
 	_ = daq_mcu.SetNSamples(400)
 	//
 	fmt.Println("Start sampling and wait for event, then wait until DAQ_MCU is not busy.")
